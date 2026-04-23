@@ -1,0 +1,15 @@
+tensorflow
+keras
+pandas
+opencv-contrib-python
+tqdm
+notebook
+jupyter
+streamlit
+opencv-python-headless
+h5py
+streamlit-webrtc
+numpy
+av
+Flask
+gunicorn

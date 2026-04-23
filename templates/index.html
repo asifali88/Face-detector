@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Emotion Detection</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #141e30, #243b55);
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      padding: 30px;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #ddd;
+      margin-bottom: 20px;
+    }
+
+    .video-box {
+      display: inline-block;
+      padding: 10px;
+      border-radius: 20px;
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 20px rgba(0,255,255,0.3);
+    }
+
+    video {
+      width: 500px;
+      border-radius: 15px;
+    }
+
+    .emotion-box {
+      margin-top: 20px;
+      padding: 20px;
+      display: inline-block;
+      min-width: 250px;
+      border-radius: 15px;
+      background: rgba(255,255,255,0.1);
+      box-shadow: 0 0 15px rgba(0,255,255,0.2);
+    }
+
+    .emotion-label {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #00ffd5;
+    }
+
+    .confidence {
+      margin-top: 10px;
+      font-size: 1.1rem;
+      color: #f0f0f0;
+    }
+
+    .status {
+      margin-top: 15px;
+      font-size: 1rem;
+      color: #90ee90;
+    }
+
+    .pulse {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px rgba(0,255,255,0.2); }
+      50% { box-shadow: 0 0 25px rgba(0,255,255,0.6); }
+      100% { box-shadow: 0 0 10px rgba(0,255,255,0.2); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>AI Emotion Detection System</h1>
+    <p>Real-Time Facial Emotion Recognition using Deep Learning</p>
+
+    <div class="video-box pulse">
+      <video id="video" autoplay></video>
+    </div>
+
+    <div class="emotion-box">
+      <div class="emotion-label" id="emotion">Detecting...</div>
+      <div class="confidence" id="confidence">Confidence: --%</div>
+      <div class="status">Live Analysis Running</div>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById("video");
+    const emotionText = document.getElementById("emotion");
+    const confidenceText = document.getElementById("confidence");
+
+    navigator.mediaDevices.getUserMedia({ video: true })
+      .then(stream => {
+        video.srcObject = stream;
+      });
+
+    const canvas = document.createElement("canvas");
+
+    async function sendFrame() {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      const image = canvas.toDataURL("image/jpeg");
+
+      const response = await fetch("/predict", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ image })
+      });
+
+      const result = await response.json();
+
+      emotionText.innerText = result.emotion;
+      confidenceText.innerText = "Confidence: " + result.confidence + "%";
+    }
+
+    setInterval(sendFrame, 700);
+  </script>
+</body>
+</html>
